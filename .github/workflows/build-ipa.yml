@@ -1,0 +1,36 @@
+name: Build IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build archive (unsigned)
+        run: |
+          xcodebuild -project YukimalMail.xcodeproj \
+            -scheme YukimalMail \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/YukimalMail.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: Package IPA
+        run: |
+          mkdir -p build/Payload
+          cp -r build/YukimalMail.xcarchive/Products/Applications/YukimalMail.app build/Payload/
+          cd build && zip -r YukimalMail.ipa Payload
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: YukimalMail-ipa
+          path: build/YukimalMail.ipa
+          retention-days: 30
