@@ -12,7 +12,7 @@ struct YukimalMailApp: App {
 
 struct ContentView: View {
     var body: some View {
-        WebView(url: URL(string: "https://yukimalmail.web.app")!)
+        WebView(url: URL(string: "https://mail.yukimal.f5.si/")!)
             .ignoresSafeArea()
     }
 }
